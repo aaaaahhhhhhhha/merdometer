@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Calendrier Trading</title>
+  <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.css' rel='stylesheet' />
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.js'></script>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #calendar { max-width: 900px; margin: 0 auto; }
+    .note-select {
+      position: absolute;
+      background: white;
+      border: 1px solid #ccc;
+      padding: 8px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 1000;
+    }
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+
+    /* 🔹 Correction pour enlever la couleur jaune automatique */
+    .fc-daygrid-day.fc-day-today {
+      background-color: #fff !important;
+    }
+    .fc-daygrid-day.fc-day-selected {
+      background-color: #fff !important;
+    }
+</style>
+</head>
+<body>
+  <h1>📈 Calendrier Trading</h1>
+  <button onclick="history.back()">⬅ Retour</button>
+  <div id='calendar'></div>
+
+  <div id="noteMenu" class="note-select">
+    <label for="note">Note :</label>
+    <select id="note">
+      <option value="none">Non défini</option>
+      <option value="0">0</option><option value="1">1</option>
+      <option value="2">2</option><option value="3">3</option>
+      <option value="4">4</option><option value="5">5</option>
+      <option value="6">6</option><option value="7">7</option>
+      <option value="8">8</option><option value="9">9</option>
+      <option value="10">10</option>
+    </select>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      let calendarEl = document.getElementById('calendar');
+      let noteMenu = document.getElementById('noteMenu');
+      let noteSelect = document.getElementById('note');
+      let selectedDate = null;
+      let notes = JSON.parse(localStorage.getItem('notes_trading')) || {};
+
+      function getColor(note) {
+        const colors = {
+          0: "#8B0000", 1: "#FF0000", 2: "#FF4500",
+          3: "#FF6600", 4: "#FF9900", 5: "#FFD700",
+          6: "#FFFF00", 7: "#ADFF2F", 8: "#7CFC00",
+          9: "#00FF00", 10: "#006400"
+        };
+        return colors[note] || '';
+      }
+
+      let calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        selectable: true,
+        dateClick: function(info) {
+          selectedDate = info.dateStr;
+          noteMenu.style.left = info.jsEvent.pageX + 'px';
+          noteMenu.style.top = info.jsEvent.pageY + 'px';
+          noteMenu.style.display = 'block';
+        },
+        events: function(fetchInfo, successCallback) {
+          let evts = [];
+          for (let date in notes) {
+            evts.push({
+              start: date,
+              display: 'background',
+              backgroundColor: getColor(notes[date])
+            });
+          }
+          successCallback(evts);
+        }
+      });
+      calendar.render();
+
+      noteSelect.addEventListener('change', function() {
+        if (selectedDate) {
+          if (noteSelect.value === "none") {
+            delete notes[selectedDate]; // supprime la note
+          } else if (noteSelect.value !== "") {
+            notes[selectedDate] = noteSelect.value;
+          }
+          localStorage.setItem('notes_trading', JSON.stringify(notes));
+          calendar.refetchEvents();
+          noteMenu.style.display = 'none';
+          noteSelect.value = "";
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!noteMenu.contains(e.target)) {
+          noteMenu.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
